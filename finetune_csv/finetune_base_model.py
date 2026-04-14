@@ -215,17 +215,17 @@ def create_dataloaders(config):
         batch_size=config.batch_size,
         shuffle=(train_sampler is None),
         num_workers=config.num_workers,
-        pin_memory=True,
+        pin_memory=False,
         drop_last=True,
         sampler=train_sampler
     )
-    
+
     val_loader = DataLoader(
         val_dataset,
         batch_size=config.batch_size,
         shuffle=False,
         num_workers=config.num_workers,
-        pin_memory=True,
+        pin_memory=False,
         drop_last=False,
         sampler=val_sampler
     )
@@ -372,9 +372,14 @@ def main():
                        help='Configuration file path (default: config.yaml)')
     args = parser.parse_args()
     
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if torch.cuda.is_available():
+        device = torch.device("cuda")
+    elif torch.backends.mps.is_available():
+        device = torch.device("mps")
+    else:
+        device = torch.device("cpu")
     print(f"Using device: {device}")
-    
+
     config = CustomFinetuneConfig(args.config)
     
     os.makedirs(config.basemodel_save_path, exist_ok=True)

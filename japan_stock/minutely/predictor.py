@@ -11,10 +11,15 @@ TOKENIZER_PRETRAINED = "NeoQuasar/Kronos-Tokenizer-base"
 MODEL_PRETRAINED      = "NeoQuasar/Kronos-base"
 MAX_CONTEXT           = 512
 
+TOKENIZER_FINETUNED = "/Users/george/Documents/Kronos/Kronos/finetune_csv/finetuned/7203-minutely/tokenizer/best_model"
+MODEL_FINETUNED     = "/Users/george/Documents/Kronos/Kronos/finetune_csv/finetuned/7203-minutely/basemodel/best_model"
 
-def load_predictor() -> KronosPredictor:
-    tokenizer = KronosTokenizer.from_pretrained(TOKENIZER_PRETRAINED)
-    model     = Kronos.from_pretrained(MODEL_PRETRAINED)
+
+def load_predictor(finetuned: bool = False) -> KronosPredictor:
+    tokenizer_path = TOKENIZER_FINETUNED if finetuned else TOKENIZER_PRETRAINED
+    model_path     = MODEL_FINETUNED     if finetuned else MODEL_PRETRAINED
+    tokenizer = KronosTokenizer.from_pretrained(tokenizer_path)
+    model     = Kronos.from_pretrained(model_path)
     return KronosPredictor(model, tokenizer, max_context=MAX_CONTEXT)
 
 

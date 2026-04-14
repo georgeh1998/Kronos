@@ -1,0 +1,45 @@
+data:
+  data_path: "/Users/george/Documents/Kronos/Kronos/japan_stock/finetune/data/7203_minutely_train.csv"
+  lookback_window: 120      # 2時間分の分足
+  predict_window: 30        # 30分先予測
+  max_context: 512
+  clip: 5.0
+  train_ratio: 0.9
+  val_ratio: 0.1
+  test_ratio: 0.0           # テストデータはCSV統合段階で除外済み
+
+training:
+  tokenizer_epochs: 20
+  basemodel_epochs: 15
+  batch_size: 16            # CPU/MPS用に小さく
+  log_interval: 100
+  num_workers: 0            # Mac multiprocessing対策
+  seed: 42
+  tokenizer_learning_rate: 0.0002
+  predictor_learning_rate: 0.000001
+  adam_beta1: 0.9
+  adam_beta2: 0.95
+  adam_weight_decay: 0.1
+  accumulation_steps: 1
+
+model_paths:
+  pretrained_tokenizer: "NeoQuasar/Kronos-Tokenizer-base"
+  pretrained_predictor: "NeoQuasar/Kronos-base"
+  exp_name: "7203-minutely"
+  base_path: "/Users/george/Documents/Kronos/Kronos/finetune_csv/finetuned"
+  base_save_path: ""
+  finetuned_tokenizer: ""
+  tokenizer_save_name: "tokenizer"
+  basemodel_save_name: "basemodel"
+
+experiment:
+  name: "kronos_7203_minutely_finetune"
+  description: "Fine-tuning Kronos on Toyota (7203) 1-minute candle data"
+  use_comet: false
+  train_tokenizer: true
+  train_basemodel: true
+  skip_existing: false
+
+device:
+  use_cuda: false
+  device_id: 0

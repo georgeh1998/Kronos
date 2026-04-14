@@ -78,3 +78,5 @@ tmp/
 # Japan stock predictor outputs
 japan_stock/*/outputs/
 japan_stock/cache/
+finetune_csv/finetuned/
+japan_stock/finetune/data/
