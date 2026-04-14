@@ -1,26 +1,43 @@
 # Japan Stock Predictor
 
-Kronosモデルを使って日本株の翌営業日のOHLCVを予測するスクリプト。
+Kronosモデルを使って日本株を予測するスクリプト群。
+
+## ディレクトリ構成
+
+```
+japan_stock/
+├── daily/           # 日足 → 翌営業日OHLC予測
+│   ├── fetcher.py
+│   ├── predictor.py
+│   ├── backtest.py
+│   ├── main.py
+│   ├── exporter.py
+│   └── outputs/
+├── minutely/        # 1時間足 → 次の1時間足OHLC予測
+│   ├── fetcher.py
+│   ├── predictor.py
+│   ├── backtest.py
+│   ├── main.py
+│   └── outputs/
+├── docs/
+│   └── backtest_evaluation_criteria.md
+└── .venv/           # 共通仮想環境
+```
 
 ## セットアップ
 
 ```bash
-# リポジトリルートから実行
 cd japan_stock
-
-# venv を作成・有効化
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
-
-# 依存ライブラリをインストール（親ディレクトリの requirements.txt を含む）
-pip install -r requirements.txt
+pip install -r daily/requirements.txt
 ```
 
 ## 環境変数
 
 | 変数名 | 説明 |
 |--------|------|
-| `JQUANTS_API_KEY` | J-Quants APIキー（ダッシュボードから取得） |
+| `JQUANTS_API_KEY` | J-Quants APIキー |
 
 ```bash
 export JQUANTS_API_KEY=your_api_key
@@ -28,44 +45,39 @@ export JQUANTS_API_KEY=your_api_key
 
 ## 実行
 
+### 日足（翌営業日予測）
+
 ```bash
-# venv を有効化してから実行
 source .venv/bin/activate
-
-python main.py --symbol 7203   # トヨタ
-python main.py --symbol 6758   # ソニー
-python main.py --symbol 9984   # ソフトバンクG
+cd daily
+python main.py --symbol 7203
 ```
 
-## 出力
+### 1時間足（次の1時間足予測）
 
-予測結果は `outputs/pred_{symbol}_{YYYYMMDD_HHMMSS}.csv` に保存される。
-
-```
---- Prediction for 7203 ---
-Date  : 2026-04-15
-Open  : 2450.00
-High  : 2480.00
-Low   : 2430.00
-Close : 2460.00
-
-Saved : outputs/pred_7203_20260414_120000.csv
+```bash
+source .venv/bin/activate
+cd minutely
+python main.py --symbol 7203
 ```
 
-## ディレクトリ構成
+### バックテスト（日足）
 
+```bash
+cd daily
+python backtest.py --symbol 7203 --start 2025-01-01 --end 2026-01-01
 ```
-japan_stock/
-├── main.py          # エントリーポイント（--symbol で銘柄コードを指定）
-├── fetcher.py       # J-Quants APIからデータ取得
-├── predictor.py     # Kronosモデルのラップ・予測実行
-├── exporter.py      # CSV出力・コンソール表示
-├── requirements.txt # 依存ライブラリ（親の requirements.txt を継承）
-└── outputs/         # 予測結果CSVの保存先（.gitignore 済み）
+
+### バックテスト（1時間足）
+
+```bash
+cd minutely
+python backtest.py --symbol 7203 --start 2025-01-01 --end 2026-01-01
 ```
 
 ## 注意事項
 
-- J-Quants Lightプラン（¥1,650/月）が必要
+- 1時間足はJ-Quants Light+Adon契約（分足APIアクセス）が必要
+- 日足はJ-Quants Lightプラン（¥1,650/月）で利用可能
 - Kronosモデルは初回実行時にHugging Faceから自動ダウンロード（数百MB）
-- 祝日は考慮しないため、祝日前日の実行では翌営業日がずれる場合がある
+- 1時間足バックテストは取引時間内のバーのみ評価（昼休み・セッション最終バー除外）

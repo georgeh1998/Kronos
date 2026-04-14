@@ -1,7 +1,7 @@
 import sys
 import pandas as pd
 
-sys.path.append("..")
+sys.path.append("../..")
 from model import Kronos, KronosTokenizer, KronosPredictor
 
 # Kronos-mini  : 4.1M params,  context=2048, tokenizer=Kronos-Tokenizer-2k  (軽量・高速)
