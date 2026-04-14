@@ -20,6 +20,31 @@ MODEL_PRETRAINED = "NeoQuasar/Kronos-base"
 MAX_CONTEXT = 512
 
 
+def load_predictor() -> KronosPredictor:
+    tokenizer = KronosTokenizer.from_pretrained(TOKENIZER_PRETRAINED)
+    model = Kronos.from_pretrained(MODEL_PRETRAINED)
+    return KronosPredictor(model, tokenizer, max_context=MAX_CONTEXT)
+
+
+def predict_with_predictor(df: pd.DataFrame, x_timestamp: pd.Series, predictor_instance: KronosPredictor) -> pd.DataFrame:
+    last_date = x_timestamp.iloc[-1]
+    next_date = pd.bdate_range(start=last_date, periods=2)[1]
+    y_timestamp = pd.Series([next_date])
+
+    pred_df = predictor_instance.predict(
+        df=df,
+        x_timestamp=x_timestamp,
+        y_timestamp=y_timestamp,
+        pred_len=1,
+        T=1.0,
+        top_p=0.9,
+        sample_count=1,
+        verbose=False,
+    )
+
+    return pred_df
+
+
 def predict(df: pd.DataFrame, x_timestamp: pd.Series) -> pd.DataFrame:
     tokenizer = KronosTokenizer.from_pretrained(TOKENIZER_PRETRAINED)
     model = Kronos.from_pretrained(MODEL_PRETRAINED)
