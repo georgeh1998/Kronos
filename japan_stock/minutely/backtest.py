@@ -30,9 +30,9 @@ def _is_session_boundary(ts: pd.Timestamp) -> bool:
     return h in (_SKIP_LAST_BAR_HOUR, 11)
 
 
-def run_backtest(symbol: str, start: str, end: str) -> pd.DataFrame:
+def run_backtest(symbol: str, start: str, end: str, network: bool = False) -> pd.DataFrame:
     print(f"Fetching 1-hour bars for {symbol} ...")
-    df, x_timestamp = fetcher.fetch(symbol)
+    df, x_timestamp = fetcher.fetch(symbol, network=network)
     print(
         f"Fetched {len(df)} hourly bars. "
         f"Range: {x_timestamp.iloc[0]} ~ {x_timestamp.iloc[-1]}"
@@ -144,11 +144,12 @@ def main():
         description="Backtest Kronos 1-hour predictions for Japan stocks"
     )
     parser.add_argument("--symbol", type=str, required=True, help="Stock code (e.g. 7203)")
-    parser.add_argument("--start",  type=str, required=True, help="Start datetime YYYY-MM-DD or YYYY-MM-DD HH:MM")
-    parser.add_argument("--end",    type=str, required=True, help="End datetime YYYY-MM-DD or YYYY-MM-DD HH:MM")
+    parser.add_argument("--start",   type=str, required=True, help="Start datetime YYYY-MM-DD or YYYY-MM-DD HH:MM")
+    parser.add_argument("--end",     type=str, required=True, help="End datetime YYYY-MM-DD or YYYY-MM-DD HH:MM")
+    parser.add_argument("--network", action="store_true", help="Fetch missing dates from API and update cache")
     args = parser.parse_args()
 
-    result_df = run_backtest(args.symbol, args.start, args.end)
+    result_df = run_backtest(args.symbol, args.start, args.end, network=args.network)
 
     print_summary(result_df, args.symbol, args.start, args.end)
 

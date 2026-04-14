@@ -8,10 +8,11 @@ def main():
         description="Japan stock 1-hour predictor using Kronos"
     )
     parser.add_argument("--symbol", type=str, required=True, help="Stock code (e.g. 7203)")
+    parser.add_argument("--network", action="store_true", help="Fetch missing dates from API and update cache")
     args = parser.parse_args()
 
     print(f"Fetching 1-hour bars for {args.symbol} ...")
-    df, x_timestamp = fetcher.fetch(args.symbol)
+    df, x_timestamp = fetcher.fetch(args.symbol, network=args.network)
     print(f"Fetched {len(df)} bars. Last bar: {x_timestamp.iloc[-1]}")
 
     print("Running Kronos prediction ...")

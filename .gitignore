@@ -76,4 +76,5 @@ tmp/
 .python-version
 
 # Japan stock predictor outputs
-japan_stock/outputs/
+japan_stock/*/outputs/
+japan_stock/cache/
